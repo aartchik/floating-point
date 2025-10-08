@@ -104,7 +104,7 @@ uint32_t op_pack_from_ext(char fmt, bool sign, int32_t exp2, uint64_t ext, int32
 
     uint64_t high = ext >> 3;
     if (high == 0) {
-        int32_t m = normalize_rounding(round_type);
+        int32_t m = round_type;
         if (m == 3) return op_make_zero(fmt, true);
         return op_make_zero(fmt, false);
     }
@@ -129,7 +129,7 @@ uint32_t op_pack_from_ext(char fmt, bool sign, int32_t exp2, uint64_t ext, int32
         uint64_t s = ext & 1u;
 
         uint64_t base = high;
-        int32_t m = normalize_rounding(round_type);
+        int32_t m = round_type;
         uint64_t any = (g | r | s);
         if (m == 1) {
             if (g && ((r | s) || (base & 1u))) base += 1u;
@@ -153,7 +153,7 @@ uint32_t op_pack_from_ext(char fmt, bool sign, int32_t exp2, uint64_t ext, int32
         --exp2;
         high = ext >> 3;
         if (high == 0) {
-            int32_t m = normalize_rounding(round_type);
+            int32_t m = round_type;
             if (m == 3) return op_make_zero(fmt, true);
             return op_make_zero(fmt, false);
         }
@@ -161,7 +161,7 @@ uint32_t op_pack_from_ext(char fmt, bool sign, int32_t exp2, uint64_t ext, int32
 
     int64_t e_raw = int64_t(exp2) + ff + B;
     if (e_raw >= int64_t(EXP_RAW_MAX)) {
-        int32_t m = normalize_rounding(round_type);
+        int32_t m = round_type;
         if (m == 1) return op_make_inf(fmt, sign);
         if (m == 0) return op_make_maxfinite(fmt, sign);
         if (m == 3) return sign ? op_make_inf(fmt, true) : op_make_maxfinite(fmt, false);
@@ -173,7 +173,7 @@ uint32_t op_pack_from_ext(char fmt, bool sign, int32_t exp2, uint64_t ext, int32
     uint64_t s = ext & 1u;
 
     uint64_t base = high;
-    int32_t m = normalize_rounding(round_type);
+    int32_t m = round_type;
     uint64_t any = (g | r | s);
     if (m == 1) {
         if (g && ((r | s) || (base & 1u))) base += 1u;
@@ -224,7 +224,7 @@ uint32_t op_addsub_core(char fmt, uint32_t a, uint32_t b, int32_t round_type, bo
     if (ib) return op_make_inf(fmt, sb);
 
     if (za && zb) {
-        int32_t m = normalize_rounding(round_type);
+        int32_t m = round_type;
         if (m == 3) return op_make_zero(fmt, true);
         return op_make_zero(fmt, false);
     }
@@ -264,7 +264,7 @@ uint32_t op_addsub_core(char fmt, uint32_t a, uint32_t b, int32_t round_type, bo
     }
 
     if ((ext >> 3) == 0) {
-        int32_t m = normalize_rounding(round_type);
+        int32_t m = round_type;
         if (m == 3) return op_make_zero(fmt, true);
         return op_make_zero(fmt, false);
     }
@@ -340,7 +340,7 @@ uint32_t op_div_core(char fmt, uint32_t a, uint32_t b, int32_t round_type) {
 }
 
 
-uint32_t op_fma_core(char fmt, uint32_t a, uint32_t b, uint32_t c, int32_t mode) {
+uint32_t op_fma_core(char fmt, uint32_t a, uint32_t b, uint32_t c, int32_t round_type) {
     bool sa, za, ia, na; uint32_t ea, fa;
     bool sb, zb, ib, nb; uint32_t eb, fb;
     bool sc, zc, ic, nc; uint32_t ec, fc;
@@ -393,12 +393,12 @@ uint32_t op_fma_core(char fmt, uint32_t a, uint32_t b, uint32_t c, int32_t mode)
     }
 
     if ((ext >> 3) == 0) {
-        int32_t m = normalize_rounding(mode);
+        int32_t m = round_type;
         if (m == 3) return op_make_zero(fmt, true);
         return op_make_zero(fmt, false);
     }
 
-    return op_pack_from_ext(fmt, sr, e2r, ext, mode);
+    return op_pack_from_ext(fmt, sr, e2r, ext, round_type);
 }
 
 uint32_t op_mad_core(char fmt, uint32_t a, uint32_t b, uint32_t c, int32_t round_type) {
